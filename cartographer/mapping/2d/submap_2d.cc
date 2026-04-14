@@ -23,7 +23,7 @@
 #include <limits>
 
 #include "Eigen/Geometry"
-#include "absl/memory/memory.h"
+#include <memory>
 #include "cartographer/common/port.h"
 #include "cartographer/mapping/2d/probability_grid_range_data_inserter_2d.h"
 #include "cartographer/mapping/2d/tsdf_range_data_inserter_2d.h"
@@ -94,9 +94,9 @@ Submap2D::Submap2D(const proto::Submap2D& proto,
   if (proto.has_grid()) {
     if (proto.grid().has_probability_grid_2d()) {
       grid_ =
-          absl::make_unique<ProbabilityGrid>(proto.grid(), conversion_tables_);
+          std::make_unique<ProbabilityGrid>(proto.grid(), conversion_tables_);
     } else if (proto.grid().has_tsdf_2d()) {
-      grid_ = absl::make_unique<TSDF2D>(proto.grid(), conversion_tables_);
+      grid_ = std::make_unique<TSDF2D>(proto.grid(), conversion_tables_);
     } else {
       LOG(FATAL) << "proto::Submap2D has grid with unknown type.";
     }
@@ -131,10 +131,10 @@ void Submap2D::UpdateFromProto(const proto::Submap& proto) {
   set_insertion_finished(submap_2d.finished());
   if (proto.submap_2d().has_grid()) {
     if (proto.submap_2d().grid().has_probability_grid_2d()) {
-      grid_ = absl::make_unique<ProbabilityGrid>(proto.submap_2d().grid(),
+      grid_ = std::make_unique<ProbabilityGrid>(proto.submap_2d().grid(),
                                                  conversion_tables_);
     } else if (proto.submap_2d().grid().has_tsdf_2d()) {
-      grid_ = absl::make_unique<TSDF2D>(proto.submap_2d().grid(),
+      grid_ = std::make_unique<TSDF2D>(proto.submap_2d().grid(),
                                         conversion_tables_);
     } else {
       LOG(FATAL) << "proto::Submap2D has grid with unknown type.";

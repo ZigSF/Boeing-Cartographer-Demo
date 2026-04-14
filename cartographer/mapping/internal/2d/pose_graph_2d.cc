@@ -13,7 +13,6 @@
 #include <string>
 
 #include "Eigen/Eigenvalues"
-#include "absl/memory/memory.h"
 #include "cartographer/common/math.h"
 #include "cartographer/mapping/internal/2d/overlapping_submaps_trimmer_2d.h"
 #include "cartographer/mapping/proto/pose_graph/constraint_builder_options.pb.h"
@@ -31,7 +30,7 @@ PoseGraph2D::PoseGraph2D(const proto::PoseGraphOptions& options)
       constraint_builder_(options_.constraint_builder_options()) {
   if (options.has_overlapping_submaps_trimmer_2d()) {
     const auto& trimmer_options = options.overlapping_submaps_trimmer_2d();
-    AddTrimmer(absl::make_unique<OverlappingSubmapsTrimmer2D>(
+    AddTrimmer(std::make_unique<OverlappingSubmapsTrimmer2D>(
         trimmer_options.fresh_submaps_count(),
         trimmer_options.min_covered_area(),
         trimmer_options.min_added_submaps_count()));

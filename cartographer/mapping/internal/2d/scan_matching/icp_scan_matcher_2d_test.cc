@@ -31,7 +31,7 @@ TEST(ICPScanMatcherTest, FullSubmapMatching) {
   const int cells = side_length / resolution;
 
   ValueConversionTables conversion_tables;
-  auto grid = absl::make_unique<ProbabilityGrid>(
+  auto grid = std::make_unique<ProbabilityGrid>(
       MapLimits(resolution, Eigen::Vector2d(side_length, side_length),
                 CellLimits(cells, cells)),
       &conversion_tables);

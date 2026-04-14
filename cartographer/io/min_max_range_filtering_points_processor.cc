@@ -16,7 +16,7 @@
 
 #include "cartographer/io/min_max_range_filtering_points_processor.h"
 
-#include "absl/memory/memory.h"
+#include <memory>
 #include "cartographer/common/lua_parameter_dictionary.h"
 #include "cartographer/io/points_batch.h"
 
@@ -27,7 +27,7 @@ std::unique_ptr<MinMaxRangeFiteringPointsProcessor>
 MinMaxRangeFiteringPointsProcessor::FromDictionary(
     common::LuaParameterDictionary* const dictionary,
     PointsProcessor* const next) {
-  return absl::make_unique<MinMaxRangeFiteringPointsProcessor>(
+  return std::make_unique<MinMaxRangeFiteringPointsProcessor>(
       dictionary->GetDouble("min_range"), dictionary->GetDouble("max_range"),
       next);
 }

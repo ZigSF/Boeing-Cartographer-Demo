@@ -23,7 +23,7 @@
 #include <chrono>
 #include <numeric>
 
-#include "absl/memory/memory.h"
+#include <memory>
 #include "cartographer/common/task.h"
 #include "cartographer/common/time.h"
 #include "glog/logging.h"

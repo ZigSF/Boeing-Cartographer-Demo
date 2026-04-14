@@ -20,7 +20,6 @@
 #include <memory>
 #include <string>
 
-#include "absl/memory/memory.h"
 #include "cartographer/common/lua_parameter_dictionary.h"
 #include "cartographer/common/port.h"
 #include "glog/logging.h"
@@ -50,8 +49,8 @@ class DummyFileResolver : public FileResolver {
 
 std::unique_ptr<LuaParameterDictionary> MakeDictionary(
     const std::string& code) {
-  return absl::make_unique<LuaParameterDictionary>(
-      code, absl::make_unique<DummyFileResolver>());
+  return std::make_unique<LuaParameterDictionary>(
+      code, std::make_unique<DummyFileResolver>());
 }
 
 }  // namespace common

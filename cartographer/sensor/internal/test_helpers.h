@@ -20,7 +20,7 @@
 #include <string>
 #include <tuple>
 
-#include "absl/memory/memory.h"
+#include <memory>
 #include "cartographer/common/time.h"
 #include "cartographer/sensor/collator_interface.h"
 #include "cartographer/sensor/imu_data.h"

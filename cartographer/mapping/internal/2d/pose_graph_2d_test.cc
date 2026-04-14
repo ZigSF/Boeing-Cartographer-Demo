@@ -20,7 +20,6 @@
 #include <memory>
 #include <random>
 
-#include "absl/memory/memory.h"
 #include "cartographer/common/lua_parameter_dictionary_test_helpers.h"
 #include "cartographer/common/thread_pool.h"
 #include "cartographer/common/time.h"
@@ -82,7 +81,7 @@ class PoseGraph2DTest : public ::testing::Test {
           min_feature_observations = 15,
           max_feature_score = 0.5,
         })text");
-      active_submaps_ = absl::make_unique<ActiveSubmaps2D>(
+      active_submaps_ = std::make_unique<ActiveSubmaps2D>(
           mapping::CreateSubmapsOptions2D(parameter_dictionary.get()));
     }
 
@@ -202,7 +201,7 @@ class PoseGraph2DTest : public ::testing::Test {
 
           })text");
       auto options = CreatePoseGraphOptions(parameter_dictionary.get());
-      pose_graph_ = absl::make_unique<PoseGraph2D>(options);
+      pose_graph_ = std::make_unique<PoseGraph2D>(options);
     }
 
     current_pose_ = transform::Rigid2d::Identity();

@@ -20,7 +20,7 @@
 #include <sstream>
 #include <string>
 
-#include "absl/memory/memory.h"
+#include <memory>
 #include "cartographer/common/lua_parameter_dictionary.h"
 #include "cartographer/io/points_batch.h"
 #include "glog/logging.h"
@@ -89,7 +89,7 @@ PlyWritingPointsProcessor::FromDictionary(
     const FileWriterFactory& file_writer_factory,
     common::LuaParameterDictionary* const dictionary,
     PointsProcessor* const next) {
-  return absl::make_unique<PlyWritingPointsProcessor>(
+  return std::make_unique<PlyWritingPointsProcessor>(
       file_writer_factory(dictionary->GetString("filename")),
       std::vector<std::string>(), next);
 }

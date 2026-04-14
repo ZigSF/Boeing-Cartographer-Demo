@@ -21,7 +21,6 @@
 #include <memory>
 #include <string>
 
-#include "absl/memory/memory.h"
 #include "cartographer/common/lua_parameter_dictionary.h"
 #include "cartographer/common/port.h"
 #include "cartographer/common/time.h"

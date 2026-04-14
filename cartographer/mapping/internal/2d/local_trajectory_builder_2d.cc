@@ -20,7 +20,6 @@
 #include <limits>
 #include <memory>
 
-#include "absl/memory/memory.h"
 #include "cartographer/metrics/family_factory.h"
 #include "cartographer/sensor/range_data.h"
 
@@ -44,7 +43,7 @@ LocalTrajectoryBuilder2D::LocalTrajectoryBuilder2D(
       motion_filter_(options_.motion_filter_options()),
       ceres_scan_matcher_(options_.ceres_scan_matcher_options()),
       range_data_collator_(expected_range_sensor_ids) {
-  extrapolator_ = absl::make_unique<PoseExtrapolator>();
+  extrapolator_ = std::make_unique<PoseExtrapolator>();
   extrapolator_->AddPose(common::Time::min(), transform::Rigid3d::Identity());
 }
 
@@ -235,7 +234,7 @@ LocalTrajectoryBuilder2D::AddRangeData(
     return nullptr;
   }
 
-  auto insertion_result = absl::make_unique<InsertionResult>(InsertionResult{
+  auto insertion_result = std::make_unique<InsertionResult>(InsertionResult{
       std::make_shared<const TrajectoryNode::Data>(
           TrajectoryNode::Data{time, range_data_wrt_tracking, adaptive_filtered,
                                circle_features, pose_estimate}),
@@ -265,7 +264,7 @@ LocalTrajectoryBuilder2D::AddRangeData(
 
   const auto odom = extrapolator_->odom(time);
 
-  return absl::make_unique<MatchingResult>(
+  return std::make_unique<MatchingResult>(
       MatchingResult{time, pose_estimate, odom, std::move(insertion_result)});
 }
 

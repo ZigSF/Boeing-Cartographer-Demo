@@ -16,7 +16,7 @@
 
 #include "cartographer/mapping/map_builder.h"
 
-#include "absl/memory/memory.h"
+#include <memory>
 #include "cartographer/common/time.h"
 #include "cartographer/io/internal/mapping_state_serialization.h"
 #include "cartographer/io/proto_stream.h"
@@ -53,7 +53,7 @@ void MaybeAddPureLocalizationTrimmer(
     const proto::TrajectoryBuilderOptions& trajectory_options,
     PoseGraph* pose_graph) {
   if (trajectory_options.has_pure_localization_trimmer()) {
-    pose_graph->AddTrimmer(absl::make_unique<PureLocalizationTrimmer>(
+    pose_graph->AddTrimmer(std::make_unique<PureLocalizationTrimmer>(
         trajectory_id,
         trajectory_options.pure_localization_trimmer().max_submaps_to_keep()));
   }
@@ -73,11 +73,11 @@ proto::MapBuilderOptions CreateMapBuilderOptions(
 
 MapBuilder::MapBuilder(const proto::MapBuilderOptions& options)
     : options_(options) {
-  pose_graph_ = absl::make_unique<PoseGraph2D>(options_.pose_graph_options());
+  pose_graph_ = std::make_unique<PoseGraph2D>(options_.pose_graph_options());
   if (options.collate_by_trajectory()) {
-    sensor_collator_ = absl::make_unique<sensor::TrajectoryCollator>();
+    sensor_collator_ = std::make_unique<sensor::TrajectoryCollator>();
   } else {
-    sensor_collator_ = absl::make_unique<sensor::Collator>();
+    sensor_collator_ = std::make_unique<sensor::Collator>();
   }
 }
 
@@ -88,7 +88,7 @@ int MapBuilder::AddTrajectoryBuilder(
   const int trajectory_id = trajectory_builders_.size();
 
   std::unique_ptr<LocalTrajectoryBuilder2D> local_trajectory_builder;
-  local_trajectory_builder = absl::make_unique<LocalTrajectoryBuilder2D>(
+  local_trajectory_builder = std::make_unique<LocalTrajectoryBuilder2D>(
       trajectory_options.trajectory_builder_2d_options(),
       SelectRangeSensorIds(expected_sensor_ids));
   DCHECK(dynamic_cast<PoseGraph2D*>(pose_graph_.get()));

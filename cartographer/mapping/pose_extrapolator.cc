@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-#include "absl/memory/memory.h"
+#include <memory>
 #include "cartographer/transform/timestamped_transform.h"
 #include "cartographer/transform/transform.h"
 #include "glog/logging.h"

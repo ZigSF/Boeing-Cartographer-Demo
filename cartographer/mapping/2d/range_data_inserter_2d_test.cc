@@ -16,7 +16,6 @@
 
 #include <memory>
 
-#include "absl/memory/memory.h"
 #include "cartographer/common/lua_parameter_dictionary.h"
 #include "cartographer/common/lua_parameter_dictionary_test_helpers.h"
 #include "cartographer/mapping/2d/probability_grid.h"
@@ -43,7 +42,7 @@ class RangeDataInserterTest2D : public ::testing::Test {
     options_ = CreateProbabilityGridRangeDataInserterOptions2D(
         parameter_dictionary.get());
     range_data_inserter_ =
-        absl::make_unique<ProbabilityGridRangeDataInserter2D>(options_);
+        std::make_unique<ProbabilityGridRangeDataInserter2D>(options_);
   }
 
   void InsertPointCloud() {

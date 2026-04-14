@@ -108,7 +108,7 @@ TEST(Submap2DTest, ToFromProto) {
   options.set_max_feature_score(0.5);
 
   Submap2D expected(Eigen::Vector2f(4.f, 5.f),
-                    absl::make_unique<ProbabilityGrid>(expected_map_limits,
+                    std::make_unique<ProbabilityGrid>(expected_map_limits,
                                                        &conversion_tables),
                     &conversion_tables, options);
   const proto::Submap proto =

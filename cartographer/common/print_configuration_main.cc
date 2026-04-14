@@ -17,7 +17,7 @@
 #include <iostream>
 #include <vector>
 
-#include "absl/memory/memory.h"
+#include <memory>
 #include "absl/strings/str_split.h"
 #include "cartographer/common/configuration_file_resolver.h"
 #include "cartographer/common/lua_parameter_dictionary.h"
@@ -42,7 +42,7 @@ std::unique_ptr<LuaParameterDictionary> LoadLuaDictionary(
     const std::vector<std::string>& configuration_directories,
     const std::string& configuration_basename) {
   auto file_resolver =
-      absl::make_unique<ConfigurationFileResolver>(configuration_directories);
+      std::make_unique<ConfigurationFileResolver>(configuration_directories);
   const std::string code =
       file_resolver->GetFileContentOrDie(configuration_basename);
   // We use no reference count because we just want to print the configuration.
