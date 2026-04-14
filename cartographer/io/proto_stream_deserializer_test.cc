@@ -134,7 +134,7 @@ TEST_F(ProtoStreamDeserializerTest, WorksOnGoldenTextStream) {
 TEST_F(ProtoStreamDeserializerTest, FailsIfVersionNotSupported) {
   reader_ =
       ProtoReaderFromStrings(kUnsupportedSerializationHeaderProtoString, {});
-  EXPECT_DEATH(absl::make_unique<ProtoStreamDeserializer>(reader_.get()),
+  EXPECT_DEATH(std::make_unique<ProtoStreamDeserializer>(reader_.get()),
                "Unsupported serialization format");
 }
 

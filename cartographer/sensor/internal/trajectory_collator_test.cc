@@ -19,7 +19,6 @@
 #include <array>
 #include <memory>
 
-#include "absl/memory/memory.h"
 #include "cartographer/common/time.h"
 #include "cartographer/sensor/imu_data.h"
 #include "cartographer/sensor/internal/test_helpers.h"

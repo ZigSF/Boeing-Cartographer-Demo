@@ -51,7 +51,7 @@ class TSDFSpaceCostFunction2DTest : public ::testing::Test {
         "update_weight_distance_cell_to_hit_kernel_bandwidth = 0,"
         "}");
     options_ = CreateTSDFRangeDataInserterOptions2D(parameter_dictionary.get());
-    range_data_inserter_ = absl::make_unique<TSDFRangeDataInserter2D>(options_);
+    range_data_inserter_ = std::make_unique<TSDFRangeDataInserter2D>(options_);
   }
 
   void InsertPointcloud() {

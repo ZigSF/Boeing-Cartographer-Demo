@@ -27,7 +27,6 @@
 #include <tuple>
 #include <vector>
 
-#include "absl/memory/memory.h"
 #include "cartographer/common/port.h"
 #include "cartographer/common/time.h"
 #include "cartographer/mapping/proto/pose_graph.pb.h"
@@ -181,7 +180,7 @@ class MapById {
     }
 
     std::unique_ptr<const IdDataReference> operator->() const {
-      return absl::make_unique<const IdDataReference>(this->operator*());
+      return std::make_unique<const IdDataReference>(this->operator*());
     }
 
     ConstIterator& operator++() {

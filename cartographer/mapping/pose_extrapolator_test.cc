@@ -17,7 +17,7 @@
 #include "cartographer/mapping/pose_extrapolator.h"
 
 #include "Eigen/Geometry"
-#include "absl/memory/memory.h"
+#include <memory>
 #include "cartographer/transform/rigid_transform_test_helpers.h"
 #include "gtest/gtest.h"
 

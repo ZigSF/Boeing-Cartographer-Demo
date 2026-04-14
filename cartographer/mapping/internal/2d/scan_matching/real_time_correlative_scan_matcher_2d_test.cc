@@ -20,7 +20,6 @@
 #include <memory>
 
 #include "Eigen/Geometry"
-#include "absl/memory/memory.h"
 #include "cartographer/common/lua_parameter_dictionary_test_helpers.h"
 #include "cartographer/mapping/2d/probability_grid.h"
 #include "cartographer/mapping/2d/probability_grid_range_data_inserter_2d.h"
@@ -60,12 +59,12 @@ class RealTimeCorrelativeScanMatcherTest : public ::testing::Test {
     point_cloud_.push_back({Eigen::Vector3f{-0.125f, 0.075f, 0.f}});
     point_cloud_.push_back({Eigen::Vector3f{-0.125f, 0.025f, 0.f}});
     real_time_correlative_scan_matcher_ =
-        absl::make_unique<RealTimeCorrelativeScanMatcher2D>(
+        std::make_unique<RealTimeCorrelativeScanMatcher2D>(
             CreateRealTimeCorrelativeScanMatcherTestOptions2D());
   }
 
   void SetUpTSDF() {
-    grid_ = absl::make_unique<TSDF2D>(
+    grid_ = std::make_unique<TSDF2D>(
         MapLimits(0.05, Eigen::Vector2d(0.3, 0.5), CellLimits(20, 20)), 0.3,
         1.0, &conversion_tables_);
     {
@@ -83,7 +82,7 @@ class RealTimeCorrelativeScanMatcherTest : public ::testing::Test {
         update_weight_angle_scan_normal_to_ray_kernel_bandwidth = 0.5,
         update_weight_distance_cell_to_hit_kernel_bandwidth = 0.5,
       })text");
-      range_data_inserter_ = absl::make_unique<TSDFRangeDataInserter2D>(
+      range_data_inserter_ = std::make_unique<TSDFRangeDataInserter2D>(
           CreateTSDFRangeDataInserterOptions2D(parameter_dictionary.get()));
     }
     range_data_inserter_->Insert(
@@ -93,7 +92,7 @@ class RealTimeCorrelativeScanMatcherTest : public ::testing::Test {
   }
 
   void SetUpProbabilityGrid() {
-    grid_ = absl::make_unique<ProbabilityGrid>(
+    grid_ = std::make_unique<ProbabilityGrid>(
         MapLimits(0.05, Eigen::Vector2d(0.05, 0.25), CellLimits(6, 6)),
         &conversion_tables_);
     {
@@ -104,7 +103,7 @@ class RealTimeCorrelativeScanMatcherTest : public ::testing::Test {
           "miss_probability = 0.4, "
           "}");
       range_data_inserter_ =
-          absl::make_unique<ProbabilityGridRangeDataInserter2D>(
+          std::make_unique<ProbabilityGridRangeDataInserter2D>(
               CreateProbabilityGridRangeDataInserterOptions2D(
                   parameter_dictionary.get()));
     }

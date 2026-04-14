@@ -20,7 +20,6 @@
 #include <cmath>
 #include <memory>
 
-#include "absl/memory/memory.h"
 #include "cartographer/common/lua_parameter_dictionary_test_helpers.h"
 #include "gtest/gtest.h"
 
@@ -31,7 +30,7 @@ namespace {
 std::unique_ptr<LuaParameterDictionary> MakeNonReferenceCounted(
     const std::string& code) {
   return LuaParameterDictionary::NonReferenceCounted(
-      code, absl::make_unique<DummyFileResolver>());
+      code, std::make_unique<DummyFileResolver>());
 }
 
 class LuaParameterDictionaryTest : public ::testing::Test {

@@ -16,7 +16,7 @@
 
 #include <random>
 
-#include "absl/memory/memory.h"
+#include <memory>
 #include "cartographer/common/config.h"
 #include "cartographer/common/configuration_file_resolver.h"
 #include "cartographer/common/lua_parameter_dictionary_test_helpers.h"
@@ -32,11 +32,11 @@ namespace testing {
 std::unique_ptr<::cartographer::common::LuaParameterDictionary>
 ResolveLuaParameters(const std::string& lua_code) {
   auto file_resolver =
-      absl::make_unique<::cartographer::common::ConfigurationFileResolver>(
+      std::make_unique<::cartographer::common::ConfigurationFileResolver>(
           std::vector<std::string>{
               std::string(::cartographer::common::kSourceDirectory) +
               "/configuration_files"});
-  return absl::make_unique<::cartographer::common::LuaParameterDictionary>(
+  return std::make_unique<::cartographer::common::LuaParameterDictionary>(
       lua_code, std::move(file_resolver));
 }
 
@@ -172,7 +172,7 @@ SimulationData GenerateSimulationData() {
   SimulationData sim_data;
 
   ValueConversionTables conversion_tables;
-  sim_data.ground_truth = absl::make_unique<ProbabilityGrid>(
+  sim_data.ground_truth = std::make_unique<ProbabilityGrid>(
       MapLimits(resolution, Eigen::Vector2d(side_length, side_length),
                 CellLimits(cells, cells)),
       &conversion_tables);

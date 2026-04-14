@@ -2,7 +2,7 @@
 
 #include <iomanip>
 
-#include "absl/memory/memory.h"
+#include <memory>
 #include "glog/logging.h"
 
 namespace cartographer {
@@ -30,7 +30,7 @@ XyzWriterPointsProcessor::FromDictionary(
     const FileWriterFactory& file_writer_factory,
     common::LuaParameterDictionary* const dictionary,
     PointsProcessor* const next) {
-  return absl::make_unique<XyzWriterPointsProcessor>(
+  return std::make_unique<XyzWriterPointsProcessor>(
       file_writer_factory(dictionary->GetString("filename")), next);
 }
 

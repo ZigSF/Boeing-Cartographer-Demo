@@ -11,7 +11,6 @@
 #include <string>
 
 #include "Eigen/Eigenvalues"
-#include "absl/memory/memory.h"
 #include "cartographer/common/math.h"
 #include "cartographer/common/thread_pool.h"
 #include "cartographer/mapping/2d/probability_grid.h"
@@ -65,7 +64,7 @@ absl::optional<Constraint> ConstraintBuilder2D::GlobalSearchForConstraint(
     const TrajectoryNode::Data& constant_data) {
   absl::MutexLock locker(&mutex_);
   const auto* scan_matcher = GetScanMatcher(submap_id, submap);
-  auto constraint_task = absl::make_unique<common::Task>();
+  auto constraint_task = std::make_unique<common::Task>();
   auto optional_constraint =
       ComputeConstraint(node_id, submap_id, transform::Rigid2d::Identity(),
                         submap, constant_data, true, *scan_matcher);
@@ -105,7 +104,7 @@ ConstraintBuilder2D::GetScanMatcher(const SubmapId& submap_id,
       submap_id,
       SubmapScanMatcher{
           submap_id, submap,
-          absl::make_unique<scan_matching::GlobalICPScanMatcher2D>(
+          std::make_unique<scan_matching::GlobalICPScanMatcher2D>(
               submap, options_.global_icp_scan_matcher_options_2d())}));
   return &ret.first->second;
 }
