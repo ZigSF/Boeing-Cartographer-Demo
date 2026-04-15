@@ -148,9 +148,18 @@ CompressedPointCloud::CompressedPointCloud(const PointCloud& point_cloud)
 CompressedPointCloud::CompressedPointCloud(
     const proto::CompressedPointCloud& proto) {
   num_points_ = proto.num_points();
+  CHECK_GE(num_points_, 0) << "Deserialized num_points is negative.";
   const int data_size = proto.point_data_size();
+  // Each point block requires at least 4 int32 values (1 count + 3
+  // coordinates) plus one value per point in the block, so data_size must be
+  // at least large enough to hold 'num_points_' entries plus their block
+  // headers.  A simple sanity check: we need at least num_points_ values for
+  // the points themselves, and num_points_ > data_size is always invalid.
+  CHECK_GE(data_size, 0) << "Deserialized point_data has negative size.";
+  CHECK(num_points_ == 0 || data_size >= num_points_)
+      << "Deserialized point_data (size " << data_size
+      << ") is too small for the claimed " << num_points_ << " points.";
   point_data_.reserve(data_size);
-  // TODO(wohe): Verify that 'point_data_' does not contain malformed data.
   for (int i = 0; i != data_size; ++i) {
     point_data_.emplace_back(proto.point_data(i));
   }

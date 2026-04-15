@@ -267,8 +267,10 @@ ConstraintBuilder2D::ComputeConstraint(
   }
 
   //
-  // Debug visualisation
+  // Debug visualisation -- only compiled in debug builds to avoid writing
+  // diagnostic PNG files to the working directory in production.
   //
+#ifndef NDEBUG
   const auto grid = dynamic_cast<const mapping::ProbabilityGrid*>(submap_scan_matcher.submap.grid());
   if (grid)
   {
@@ -451,17 +453,6 @@ ConstraintBuilder2D::ComputeConstraint(
         cairo_stroke(cr);
       }
 
-      //      const auto proposal_tpc = sensor::TransformPointCloud(
-      //          constant_data.range_data.returns,
-      //          transform::Embed3D(best_match->icp_pose_proposal.cast<float>()));
-      //      for (const auto& point : proposal_tpc) {
-      //        cairo_set_source_rgba(cr, 1, 0, 0, 1);
-      //        const auto mp = grid->limits().GetCellIndex(
-      //            {point.position.x(), point.position.y()});
-      //        cairo_rectangle(cr, mp.x(), mp.y(), 1, 1);
-      //        cairo_fill(cr);
-      //      }
-
       for (const auto& f : constant_data.circle_features) {
         cairo_set_source_rgba(cr, 1, 0.8, 0.2, 1.0);
         cairo_set_line_width(cr, 2.0);
@@ -479,6 +470,7 @@ ConstraintBuilder2D::ComputeConstraint(
     const std::string best_fname = prefix + "proposals_clusters_opt_best.png";
     cairo_surface_write_to_png(surface.get(), best_fname.c_str());
   }
+#endif  // NDEBUG
 
   if (best_match && best_match->success) {
     CHECK_GE(node_id.trajectory_id, 0);
