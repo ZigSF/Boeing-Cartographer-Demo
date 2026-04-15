@@ -81,6 +81,15 @@ bool ProtoStreamReader::Read(std::string* decompressed_data) {
   if (!ReadSizeAsLittleEndian(&in_, &compressed_size)) {
     return false;
   }
+  // Guard against malformed or malicious files claiming unreasonable sizes.
+  // 512 MB is a generous upper bound for any single compressed proto message.
+  constexpr uint64 kMaxCompressedSize = 512u * 1024u * 1024u;
+  if (compressed_size > kMaxCompressedSize) {
+    LOG(ERROR) << "Compressed proto message size " << compressed_size
+               << " exceeds maximum allowed size " << kMaxCompressedSize
+               << ". The file may be corrupt.";
+    return false;
+  }
   std::string compressed_data(compressed_size, '\0');
   if (!in_.read(&compressed_data.front(), compressed_size)) {
     return false;

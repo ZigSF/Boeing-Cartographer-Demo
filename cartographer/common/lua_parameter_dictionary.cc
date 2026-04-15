@@ -167,7 +167,18 @@ LuaParameterDictionary::LuaParameterDictionary(
   CHECK_NOTNULL(L_);
   SetDictionaryInRegistry(L_, this);
 
-  luaL_openlibs(L_);
+  // Only open the Lua libraries actually needed for configuration parsing.
+  // Notably we exclude the os, io, and debug libraries which could allow
+  // arbitrary file access, command execution, or environment inspection if a
+  // malicious configuration file were loaded.
+  luaL_requiref(L_, "_G", luaopen_base, 1);
+  lua_pop(L_, 1);
+  luaL_requiref(L_, LUA_MATHLIBNAME, luaopen_math, 1);
+  lua_pop(L_, 1);
+  luaL_requiref(L_, LUA_STRLIBNAME, luaopen_string, 1);
+  lua_pop(L_, 1);
+  luaL_requiref(L_, LUA_TABLIBNAME, luaopen_table, 1);
+  lua_pop(L_, 1);
 
   lua_register(L_, "choose", LuaChoose);
   lua_register(L_, "include", LuaInclude);
