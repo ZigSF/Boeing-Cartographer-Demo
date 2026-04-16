@@ -61,6 +61,38 @@ TEST_F(ProtoStreamTest, WriteAndReadBack) {
   remove(test_file.c_str());
 }
 
+// Verifies that a malformed proto stream declaring a block size far larger
+// than the remainder of the file is rejected without triggering a huge
+// allocation. Regression test for a denial-of-service / memory-exhaustion
+// bug where a crafted .pbstream could cause the reader to allocate up to
+// 2^64 bytes before failing.
+TEST_F(ProtoStreamTest, RefusesOverlyLargeBlockSize) {
+  const std::string test_file =
+      test_directory_ + "/test_malformed.pbstream";
+  // Magic bytes for the proto stream format followed by a declared block
+  // size of 2^63 (far larger than the file itself).
+  const std::uint8_t bytes[] = {
+      // kMagic = 0x7b1d1f7b5bf501db, little-endian.
+      0xdb, 0x01, 0xf5, 0x5b, 0x7b, 0x1f, 0x1d, 0x7b,
+      // Declared block size = 0x8000000000000000 (~9.2 exabytes),
+      // little-endian.
+      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80,
+  };
+  {
+    FILE* f = fopen(test_file.c_str(), "wb");
+    ASSERT_NE(f, nullptr);
+    ASSERT_EQ(sizeof(bytes), fwrite(bytes, 1, sizeof(bytes), f));
+    fclose(f);
+  }
+  {
+    ProtoStreamReader reader(test_file);
+    mapping::proto::Trajectory trajectory;
+    // Must return false promptly without attempting a huge allocation.
+    EXPECT_FALSE(reader.ReadProto(&trajectory));
+  }
+  remove(test_file.c_str());
+}
+
 }  // namespace
 }  // namespace io
 }  // namespace cartographer
