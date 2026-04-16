@@ -34,6 +34,14 @@ ConfigurationFileResolver::ConfigurationFileResolver(
 
 std::string ConfigurationFileResolver::GetFullPathOrDie(
     const std::string& basename) {
+  // Reject path traversal attempts and absolute paths to prevent reads outside
+  // the intended configuration directories.
+  CHECK(basename.find("..") == std::string::npos)
+      << "Directory traversal ('..') is not allowed in file basename: "
+      << basename;
+  CHECK(!basename.empty() && basename[0] != '/')
+      << "Absolute paths are not allowed as file basename: " << basename;
+
   for (const auto& path : configuration_files_directories_) {
     const std::string filename = path + "/" + basename;
     std::ifstream stream(filename.c_str());
