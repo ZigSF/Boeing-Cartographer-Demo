@@ -149,8 +149,19 @@ CompressedPointCloud::CompressedPointCloud(
     const proto::CompressedPointCloud& proto) {
   num_points_ = proto.num_points();
   const int data_size = proto.point_data_size();
+  CHECK_GE(num_points_, 0) << "Malformed proto: negative num_points.";
+  CHECK_GE(data_size, 0) << "Malformed proto: negative point_data size.";
+  // Validate that point_data is large enough for the claimed num_points.
+  // Each block requires at least 4 entries (1 count + 3 coordinates) plus 1
+  // entry per point. The absolute minimum data_size for N points is therefore
+  // 4 + N (single block containing all points).
+  if (num_points_ > 0) {
+    CHECK_GE(data_size, 4 + num_points_)
+        << "Malformed proto: point_data too small for claimed num_points. "
+        << "point_data_size=" << data_size
+        << " num_points=" << num_points_;
+  }
   point_data_.reserve(data_size);
-  // TODO(wohe): Verify that 'point_data_' does not contain malformed data.
   for (int i = 0; i != data_size; ++i) {
     point_data_.emplace_back(proto.point_data(i));
   }

@@ -81,6 +81,12 @@ bool ProtoStreamReader::Read(std::string* decompressed_data) {
   if (!ReadSizeAsLittleEndian(&in_, &compressed_size)) {
     return false;
   }
+  // Cap allocation to prevent denial-of-service from malformed files.
+  constexpr uint64 kMaxCompressedSize = 1ULL << 30;  // 1 GB
+  CHECK_LE(compressed_size, kMaxCompressedSize)
+      << "Compressed proto chunk claims " << compressed_size
+      << " bytes, which exceeds the safety limit of " << kMaxCompressedSize
+      << " bytes. The file is likely malformed or corrupt.";
   std::string compressed_data(compressed_size, '\0');
   if (!in_.read(&compressed_data.front(), compressed_size)) {
     return false;

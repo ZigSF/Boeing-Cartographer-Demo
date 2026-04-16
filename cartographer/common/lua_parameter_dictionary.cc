@@ -169,6 +169,20 @@ LuaParameterDictionary::LuaParameterDictionary(
 
   luaL_openlibs(L_);
 
+  // Sandbox: remove dangerous standard library modules that could allow
+  // arbitrary OS command execution or file I/O from configuration files.
+  const char* kDangerousModules[] = {"os", "io", "debug"};
+  for (const char* module : kDangerousModules) {
+    lua_pushnil(L_);
+    lua_setglobal(L_, module);
+  }
+  // Also remove standalone dangerous functions.
+  const char* kDangerousFunctions[] = {"loadfile", "dofile"};
+  for (const char* func : kDangerousFunctions) {
+    lua_pushnil(L_);
+    lua_setglobal(L_, func);
+  }
+
   lua_register(L_, "choose", LuaChoose);
   lua_register(L_, "include", LuaInclude);
   lua_register(L_, "read", LuaRead);
