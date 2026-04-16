@@ -147,9 +147,10 @@ CompressedPointCloud::CompressedPointCloud(const PointCloud& point_cloud)
 
 CompressedPointCloud::CompressedPointCloud(
     const proto::CompressedPointCloud& proto) {
-  num_points_ = proto.num_points();
+  const int raw_num_points = proto.num_points();
+  CHECK_GE(raw_num_points, 0) << "Malformed proto: negative num_points.";
+  num_points_ = static_cast<size_t>(raw_num_points);
   const int data_size = proto.point_data_size();
-  CHECK_GE(num_points_, 0) << "Malformed proto: negative num_points.";
   CHECK_GE(data_size, 0) << "Malformed proto: negative point_data size.";
   // Validate that point_data is large enough for the claimed num_points.
   // Each block requires at least 4 entries (1 count + 3 coordinates) plus 1
