@@ -16,6 +16,10 @@
 
 #include "cartographer/io/proto_stream.h"
 
+#include <limits>
+#include <new>
+#include <string>
+
 #include "glog/logging.h"
 
 namespace cartographer {
@@ -36,10 +40,39 @@ void WriteSizeAsLittleEndian(uint64 size, std::ostream* out) {
 bool ReadSizeAsLittleEndian(std::istream* in, uint64* size) {
   *size = 0;
   for (int i = 0; i != 8; ++i) {
+    const int byte = in->get();
+    if (byte == std::char_traits<char>::eof() || in->fail()) {
+      return false;
+    }
     *size >>= 8;
-    *size += static_cast<uint64>(in->get()) << 56;
+    *size += static_cast<uint64>(byte & 0xff) << 56;
   }
   return !in->fail();
+}
+
+// Returns the total number of bytes remaining in `in` from the current read
+// position to end-of-file, or `kUnknownStreamSize` if the size cannot be
+// determined (e.g. the stream is not a seekable file). The stream position is
+// restored before returning.
+constexpr uint64 kUnknownStreamSize = std::numeric_limits<uint64>::max();
+
+uint64 RemainingBytes(std::istream* in) {
+  if (in->fail()) {
+    return kUnknownStreamSize;
+  }
+  const std::streampos current = in->tellg();
+  if (current == std::streampos(-1)) {
+    in->clear(in->rdstate() & ~std::ios::failbit);
+    return kUnknownStreamSize;
+  }
+  in->seekg(0, std::ios::end);
+  const std::streampos end = in->tellg();
+  in->seekg(current);
+  if (end == std::streampos(-1) || end < current) {
+    in->clear(in->rdstate() & ~std::ios::failbit);
+    return kUnknownStreamSize;
+  }
+  return static_cast<uint64>(end - current);
 }
 
 }  // namespace
@@ -81,7 +114,25 @@ bool ProtoStreamReader::Read(std::string* decompressed_data) {
   if (!ReadSizeAsLittleEndian(&in_, &compressed_size)) {
     return false;
   }
-  std::string compressed_data(compressed_size, '\0');
+  // Reject block sizes that cannot fit in the remainder of the file. This
+  // prevents a corrupt or malicious .pbstream from triggering a huge
+  // std::string allocation (up to 2^64 bytes) and exhausting memory before
+  // the read would have failed anyway.
+  const uint64 remaining = RemainingBytes(&in_);
+  if (remaining != kUnknownStreamSize && compressed_size > remaining) {
+    LOG(ERROR) << "Proto stream block size " << compressed_size
+               << " exceeds remaining file size " << remaining
+               << "; refusing to allocate.";
+    return false;
+  }
+  std::string compressed_data;
+  try {
+    compressed_data.resize(compressed_size, '\0');
+  } catch (const std::bad_alloc&) {
+    LOG(ERROR) << "Failed to allocate " << compressed_size
+               << " bytes for proto stream block.";
+    return false;
+  }
   if (!in_.read(&compressed_data.front(), compressed_size)) {
     return false;
   }
