@@ -167,7 +167,20 @@ LuaParameterDictionary::LuaParameterDictionary(
   CHECK_NOTNULL(L_);
   SetDictionaryInRegistry(L_, this);
 
-  luaL_openlibs(L_);
+  // Only open safe Lua standard libraries needed for configuration parsing.
+  // Deliberately exclude 'os' (os.execute, os.remove) and 'io' (file I/O)
+  // to prevent arbitrary code execution via crafted configuration files.
+  static const luaL_Reg kSafeLibs[] = {
+      {"_G", luaopen_base},
+      {LUA_TABLIBNAME, luaopen_table},
+      {LUA_STRLIBNAME, luaopen_string},
+      {LUA_MATHLIBNAME, luaopen_math},
+      {nullptr, nullptr},
+  };
+  for (const luaL_Reg* lib = kSafeLibs; lib->func; lib++) {
+    luaL_requiref(L_, lib->name, lib->func, 1);
+    lua_pop(L_, 1);
+  }
 
   lua_register(L_, "choose", LuaChoose);
   lua_register(L_, "include", LuaInclude);

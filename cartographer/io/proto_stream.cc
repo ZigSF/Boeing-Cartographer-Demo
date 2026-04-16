@@ -81,6 +81,14 @@ bool ProtoStreamReader::Read(std::string* decompressed_data) {
   if (!ReadSizeAsLittleEndian(&in_, &compressed_size)) {
     return false;
   }
+  // Guard against malicious or corrupt files that specify an unreasonable size.
+  constexpr uint64 kMaxCompressedSize = 512u * 1024u * 1024u;  // 512 MB
+  if (compressed_size > kMaxCompressedSize) {
+    LOG(ERROR) << "Compressed block size " << compressed_size
+               << " exceeds maximum allowed size of " << kMaxCompressedSize
+               << ". The file may be corrupt or malicious.";
+    return false;
+  }
   std::string compressed_data(compressed_size, '\0');
   if (!in_.read(&compressed_data.front(), compressed_size)) {
     return false;
